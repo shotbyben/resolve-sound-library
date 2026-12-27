@@ -39,7 +39,7 @@ test('layers go to their own track when there is one', async () => {
 });
 test('near the start of the timeline the front is left out and the peak still lands', async () => {
   const r = make({ now: '01:00:01:00', tracks: [{ name: 'SFX' }] }), g = await go(r, riser), i = r.T[0].items[0].info;
-  A.equal(g.record, 90000); A.equal(i.startFrame, 75); A.equal(90000 + 100 - i.startFrame, g.playhead); A.equal(i.endFrame, 149);
+  A.equal(g.record, 90000); A.equal(i.startFrame, 75); A.equal(90000 + 100 - i.startFrame, g.playhead); A.equal(i.endFrame, 150);
 });
 test('wrong place: only the new clip is taken out', async () => {
   const r = make({ tracks: [{ name: 'SFX', items: [[91000, 91100]] }], opt: { shift: 40 } }), o = olds(r); await A.rejects(go(r, hit), /taken out/); A.equal(olds(r), o); A.equal(news(r).length, 0);

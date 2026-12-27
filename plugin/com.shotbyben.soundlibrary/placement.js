@@ -89,7 +89,7 @@ async function clipFor(project, path) {
   if (!bin) { bin = await pool.AddSubFolder(root, BIN); if (!bin) fail('Resolve could not make the Sound Library bin.'); }
   try {
     if (!(await pool.SetCurrentFolder(bin))) fail('Resolve could not open the Sound Library bin.');
-    const got = await pool.ImportMedia([{ FilePath: path }]);
+    const got = await pool.ImportMedia([path]);
     if (!Array.isArray(got) || !got[0]) fail('Resolve could not import this sound.');
     return { pool, clip: got[0], reused: false };
   } finally { if (before) await pool.SetCurrentFolder(before); }   // leave the user in the bin they were in
@@ -112,7 +112,7 @@ async function toTimeline(resolve, sound, path, { mode = 'auto', track = 'auto' 
   const info = { mediaPoolItem: clip, mediaType: 2, recordFrame: p.record };
   if (p.trim) {   // too close to the start of the timeline: leave out the first part so the peak still lands
     const own = parseFloat(await clip.GetClipProperty('FPS')) || r.fps, k = own / r.fps;
-    info.startFrame = Math.round(p.trim * k); info.endFrame = Math.floor(sound.dur * own) - 1;
+    info.startFrame = Math.round(p.trim * k); info.endFrame = Math.floor(sound.dur * own + 1e-6);   // Resolve leaves endFrame itself out
   }
   const still = await project.GetCurrentTimeline();
   if (!still || await still.GetUniqueId() !== id) fail('The timeline changed while adding. Nothing was placed.');

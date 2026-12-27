@@ -19,9 +19,9 @@ function make({ fps = '25', startTc = '01:00:00:00', start = 90000, now = '01:00
   const pool = slow({
     GetRootFolder: () => rootF.api, GetCurrentFolder: () => cur.api, SetCurrentFolder: f => { cur = f.f; return true; },
     AddSubFolder: (p, name) => { const f = folder(name); p.f.subs.push(f); return f.api; },
-    ImportMedia: L => opt.noImport ? [] : L.map(({ FilePath }) => { log.push('Import'); const c = { path: FilePath }; c.api = slow({ c, GetClipProperty: k => k === 'File Path' ? c.path : k === 'FPS' ? String(parseFloat(fps)) : '' }); cur.clips.push(c); return c.api; }),
+    ImportMedia: L => opt.noImport ? [] : L.filter(f => typeof f === 'string').map(FilePath => { log.push('Import'); const c = { path: FilePath }; c.api = slow({ c, GetClipProperty: k => k === 'File Path' ? c.path : k === 'FPS' ? String(parseFloat(fps)) : '' }); cur.clips.push(c); return c.api; }),
     AppendToTimeline: L => opt.noAppend ? [] : L.map(i => {
-      const t = T[i.trackIndex - 1], len = i.endFrame != null ? i.endFrame - i.startFrame + 1 : dur.frames || 50, a = i.recordFrame + (opt.shift || 0), x = item(a, a + len, 'new');
+      const t = T[i.trackIndex - 1], len = i.endFrame != null ? i.endFrame - i.startFrame : dur.frames || 50, a = i.recordFrame + (opt.shift || 0), x = item(a, a + len, 'new');
       if (t.locked) throw new Error('locked'); t.items = t.items.filter(y => y.b <= x.a || y.a >= x.b); t.items.push(x); x.info = i; log.push('Append'); return x.api; })
   });
   const project = slow({ GetName: () => 'Test', GetCurrentTimeline: () => opt.noTimeline ? null : timeline, GetMediaPool: () => pool, GetSetting: () => fps });
