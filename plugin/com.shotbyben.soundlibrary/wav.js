@@ -29,9 +29,9 @@ function steps(w, n) {
   for (let q = 0; q < n; q++) { let m = 0; const z = Math.floor((q + 1) * w.frames / n); for (let f = Math.floor(q * w.frames / n); f < z; f++) { const v = w.level(f); if (v > m) m = v; } out[q] = m; }
   const top = out.reduce((a, v) => v > a ? v : a, 0) || 1; return out.map(v => v / top);
 }
-// the middle of the loudest 10 ms, in seconds
+// the middle of the loudest 60 ms, in seconds
 function loudest(w) {
-  const n = Math.max(1, Math.round(w.rate / 100)); let best = -1, at = 0;
+  const n = Math.max(1, Math.round(w.rate * .06)); let best = -1, at = 0;
   for (let i = 0; i < w.frames; i += n) { let sum = 0; const z = Math.min(w.frames, i + n); for (let f = i; f < z; f++) sum += w.level(f) ** 2; if (sum > best) { best = sum; at = (i + z) / 2; } }
   return at / w.rate;
 }
