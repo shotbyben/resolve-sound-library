@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BlackmagicDesign>
+    <Plugin>
+        <Id>com.shotbyben.soundlibrary</Id>
+        <Name>Sound Library</Name>
+        <Version>1.0.0</Version>
+        <Description>Search, play and place your own sound effects</Description>
+        <FilePath>main.js</FilePath>
+    </Plugin>
+</BlackmagicDesign>

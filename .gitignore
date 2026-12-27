@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+# Never commit recordings: most sound licences don't allow passing them on
+*.wav
+*.WAV
+*.flac
+*.aif
+*.aiff
+*.mp3
+*.m4a
+# Blackmagic's connector is copied from your own Resolve when you install
+*.node

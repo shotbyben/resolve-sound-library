@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Library</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <label class="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <input id="q" type="search" placeholder="Search sounds, makers, packs" autocomplete="off" spellcheck="false" aria-label="Search">
+      <kbd>/</kbd>
+    </label>
+    <div class="seg" id="layers" role="group" aria-label="Layer"></div>
+  </header>
+  <nav aria-label="Kind of sound"><div id="kinds"></div><button id="folder">Change folder…</button></nav>
+  <main>
+    <div class="cols" aria-hidden="true"><span></span><span>Name</span><span class="c-src">Maker and pack</span><span class="c-num">Peak</span><span class="c-num">Length</span></div>
+    <div id="list" role="listbox" tabindex="0" aria-label="Sounds"></div>
+    <div id="empty" hidden><p id="emptyText"></p><button id="pick" class="primary" hidden>Choose sound folder</button></div>
+  </main>
+  <footer>
+    <div class="now"><button id="play" class="icon" aria-label="Play"></button><div class="title"><b id="nName"></b><span id="nSrc"></span></div><output id="time"></output></div>
+    <canvas id="wave" aria-label="Waveform, click to move"></canvas>
+    <div class="actions">
+      <div class="seg" id="align" role="group" aria-label="What lands on the playhead"></div>
+      <span class="grow"></span>
+      <button id="pool">Add to media pool</button>
+      <button id="add" class="primary">Add at playhead <kbd>↵</kbd></button>
+    </div>
+  </footer>
+  <div id="toast" role="status"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
