@@ -16,6 +16,10 @@ test('peak lands on the playhead', async () => {
     A.ok(Math.abs((g.record / sec + 4) - g.playhead / sec) <= .5 / sec + 1e-9, fps); A.equal(news(r).length, 1);
   }
 });
+test('the playhead stays, so a second sound lands on the same moment', async () => {
+  const r = make({ tracks: [{ name: 'SFX' }] }), a = await go(r, riser), b = await go(r, riser);
+  A.equal(r.now(), '01:00:10:00'); A.equal(b.record, a.record); A.notEqual(b.track, a.track);
+});
 test('hits start on the playhead, align can be forced', async () => {
   let g = await go(make({ tracks: [{ name: 'SFX' }] }), hit); A.equal(g.record, g.playhead);
   g = await go(make({ tracks: [{ name: 'SFX' }] }), hit, { mode: 'peak' }); A.equal(g.record, g.playhead - 5);

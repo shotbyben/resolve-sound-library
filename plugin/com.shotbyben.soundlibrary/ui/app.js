@@ -12,7 +12,7 @@ const STAR = '<svg viewBox="0 0 16 16"><path d="m8 1.8 1.9 4 4.3.6-3.1 3 .8 4.3L
 const PLAY = '<svg viewBox="0 0 12 12"><path d="M2.5 1v10l8.5-5z"/></svg>', STOP = '<svg viewBox="0 0 12 12"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>';
 const LAYERS = [['', 'All'], ['low', 'Low'], ['mid', 'Mid'], ['high', 'High'], ['wide', 'Wide']];
 const ALIGN = [['peak', 'Peak on playhead'], ['start', 'Start on playhead']];
-let all = [], shown = [], stars = new Set(), kind = '', layer = '', align = 'peak', cur = null, wave = [], busy = false;
+let all = [], shown = [], stars = new Set(), kind = '', layer = '', align = 'peak', cur = null, wave = [], busy = false, notice = null;
 const audio = new Audio();
 const secs = s => s == null ? '' : s.toFixed(s < 10 ? 2 : 1) + 's';
 const src = s => [s.maker, s.pack].filter(Boolean).join(' · ') || (s.sources?.length ? 'Mix of ' + s.sources.join(', ') : '');
@@ -38,8 +38,8 @@ function filter() {
   $('list').replaceChildren(...shown.map(row));
   $('list').scrollTop = 0;
   $('empty').hidden = shown.length > 0;
-  $('pick').hidden = true;
-  $('emptyText').textContent = kind === '*' && !stars.size ? 'No starred sounds yet. Press S on a sound to star it.' : 'No sounds match. Try fewer words or another layer.';
+  $('pick').hidden = !notice?.pick;
+  $('emptyText').textContent = notice ? notice.text : kind === '*' && !stars.size ? 'No starred sounds yet. Press S on a sound to star it.' : 'No sounds match. Try fewer words or another layer.';
   if (!shown.includes(cur)) select(shown[0] || null, false); else mark();
 }
 function row(s) {
@@ -110,14 +110,14 @@ addEventListener('keydown', e => {
 seg($('layers'), LAYERS, () => layer, v => { layer = v; filter(); });
 seg($('align'), ALIGN, () => align, v => { align = v; });
 icon();
-function message(text, pick) { all = []; drawKinds(); filter(); $('empty').hidden = false; $('emptyText').textContent = text; $('pick').hidden = !pick; }
+function message(text, pick) { notice = { text, pick }; all = []; drawKinds(); filter(); }   // stays until a list is loaded, whatever is clicked meanwhile
 async function load() {
   message('Reading your sounds…', false);
   try {
     const got = await H.list();
     if (!got) return message('Choose the folder that holds your sound effects.', true);
     if (!got.length) return message('This folder has no WAV files that can be read.', true);
-    stars = new Set(await H.loadStars()); all = got;
+    stars = new Set(await H.loadStars()); all = got; notice = null;
   } catch (e) { return message(e.message || "The sound folder couldn't be read.", true); }
   $('layers').hidden = !all.some(s => s.layer); if ($('layers').hidden) layer = '';
   kind = ''; drawKinds(); filter(); $('list').focus();

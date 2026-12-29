@@ -118,7 +118,9 @@ async function toTimeline(resolve, sound, path, { mode = 'auto', track = 'auto' 
   if (!still || await still.GetUniqueId() !== id) fail('The timeline changed while adding. Nothing was placed.');
   const t = await chooseTrack(timeline, track, p.record, p.record + p.length + 1, sound.label);
   if (!(await isFree(timeline, t.index, p.record, p.record + p.length + 1))) fail(`A${t.index} is no longer free there. Nothing was placed.`);
-  const got = await pool.AppendToTimeline([{ ...info, trackIndex: t.index }]);
+  let got;
+  try { got = await pool.AppendToTimeline([{ ...info, trackIndex: t.index }]); }
+  finally { await timeline.SetCurrentTimecode(now); }   // Resolve jumps to the end of the new clip; go back, so the next sound can be layered on the same moment
   const item = Array.isArray(got) ? got[0] : null;
   if (!item) {
     if (t.added && !list(await timeline.GetItemListInTrack('audio', t.index), 'the new track').length) await timeline.DeleteTrack('audio', t.index);

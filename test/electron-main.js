@@ -25,6 +25,8 @@ app.whenReady().then(async () => {
     const until = async (n, f) => { for (let i = 0; i < 60; i++) { if (await f()) return ok(n, true); await wait(100); } ok(n, false); };
     const key = k => js(`dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(k)},bubbles:true}))`);
     await until('asks for a folder at first', async () => /Choose the folder/.test(await text('emptyText')) && js(`!document.getElementById('pick').hidden`));
+    await js(`document.querySelector('#kinds button').click()`);
+    ok('still asks for a folder after a click on a filter', /Choose the folder/.test(await text('emptyText')) && await js(`!document.getElementById('pick').hidden`));
     await js(`document.getElementById('pick').click()`);
     await until('lists the chosen folder', async () => await rows() === 2);
     ok('shows maker, pack and mix sources', /Test Maker · Test Pack/.test(await text('list')) && /Mix of A, B/.test(await text('list')));
